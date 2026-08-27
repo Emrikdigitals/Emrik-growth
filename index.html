@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07152b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Emrik Growth">
+<link rel="manifest" href="manifest.json"><title>Emrik Growth</title>
+<style>
+:root{--bg:#061225;--card:#0b1b33;--text:#f3f7ff;--muted:#91a5bf;--a:#3b9cff;--line:#183454}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#061225,#08172c,#051020);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.app{max-width:720px;margin:auto;padding:18px 16px 40px}.top,.datebar,.section{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:50%;background:#0a3766;display:grid;place-items:center;font-size:23px}
+h1{font-size:21px;margin:0}.sub,.muted,.count{color:var(--muted);font-size:13px}.streak{border:1px solid #1d4d7e;background:#0a1d35;border-radius:25px;padding:10px 14px;font-weight:700}
+.card{background:#0b1b33;border:1px solid var(--line);border-radius:24px;padding:20px;margin:16px 0}.date{text-align:center;font-weight:700}.date small{display:block;color:var(--muted);font-weight:400;margin-top:4px}
+.nav{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:#091a30;color:white;font-size:20px}.today{margin:12px auto;display:block;border:0;background:var(--a);color:#041427;border-radius:12px;padding:9px 14px;font-weight:800}
+.ring{width:188px;height:188px;border-radius:50%;margin:10px auto 16px;display:grid;place-items:center;background:conic-gradient(var(--a) var(--p),#19314e 0)}
+.ring:before{content:"";position:absolute;width:145px;height:145px;border-radius:50%;background:var(--card)}.inside{position:relative;text-align:center}.pct{font-size:42px;font-weight:850}.center{text-align:center}.msg{font-size:16px}.accent{color:var(--a);font-weight:700;margin-top:7px}
+.actions{display:flex;gap:10px;margin-top:17px}button{font:inherit;cursor:pointer}.primary,.secondary{flex:1;border:0;border-radius:14px;padding:13px;font-weight:800}.primary{background:var(--a);color:#041427}.secondary{background:#102541;color:white;border:1px solid var(--line)}
+.section{margin-bottom:10px}.habit{display:flex;align-items:center;gap:12px;padding:14px 3px;border-bottom:1px solid #142e4c}.check{width:28px;height:28px;border-radius:9px;border:2px solid #315476;background:transparent;color:#041427;font-weight:900}.habit.done .check{background:var(--a);border-color:var(--a)}.habit.done .name{text-decoration:line-through;color:#7890aa}.name{flex:1}.name small{display:block;color:var(--muted);font-size:11px;text-decoration:none!important}.more{border:0;background:transparent;color:#8096b0;font-size:20px}
+.add{display:flex;gap:8px;margin-top:14px}.add input,.edit{flex:1;background:#08172a;border:1px solid var(--line);border-radius:13px;padding:12px;color:white}.add button{border:0;border-radius:13px;background:#123d68;color:#72baff;padding:0 15px;font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#08172a;border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}.stat b{font-size:24px}.stat span{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+textarea{width:100%;min-height:100px;background:#08172a;border:1px solid var(--line);border-radius:14px;padding:12px;color:white;resize:vertical}.footer{text-align:center;color:#617a95;font-size:12px}
+.modal{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}.sheet{background:#0b1b33;border:1px solid var(--line);border-radius:24px;padding:20px;width:min(680px,100%)}.sheet h3{margin-top:0}.sheetBtns{display:flex;gap:8px;margin-top:12px}
+</style></head><body><main class="app">
+<header class="top"><div class="brand"><div class="logo">🚀</div><div><h1>Emrik Growth</h1><div class="sub">Small wins, every day.</div></div></div><div class="streak">🔥 <span id="streak">0</span> day<span id="plural">s</span></div></header>
+<section class="card"><div class="datebar"><button class="nav" onclick="move(-1)">‹</button><div class="date" id="date"></div><button class="nav" onclick="move(1)">›</button></div><button class="today" onclick="today()">Today</button>
+<div class="ring" id="ring"><div class="inside"><div class="pct" id="pct">0%</div><div class="muted" id="done">0/17 done</div></div></div>
+<div class="center"><div class="msg" id="msg">Start your day with one small win.</div><div class="accent" id="enc">You've got this.</div></div>
+<div class="actions"><button class="primary" onclick="allDone()">✓ Complete all</button><button class="secondary" onclick="resetDay()">Reset day</button></div></section>
+<section class="card"><div class="section"><b>Today's habits</b><span class="count" id="count">17 habits</span></div><div id="list"></div>
+<div class="add"><input id="new" placeholder="Add a new habit…" maxlength="80" onkeydown="if(event.key==='Enter')add()"><button onclick="add()">+ Add</button></div></section>
+<section class="card"><div class="section"><b>Your progress</b><span class="count">Keep showing up</span></div><div class="stats"><div class="stat"><b id="perfect">0</b><span>Perfect days</span></div><div class="stat"><b id="total">0</b><span>Habits completed</span></div><div class="stat"><b id="best">0</b><span>Best streak</span></div></div></section>
+<section class="card"><div class="section"><b>Daily reflection</b><span class="count">Optional</span></div><textarea id="reflection" placeholder="What did you do well today? What will you improve tomorrow?" oninput="saveReflection()"></textarea></section>
+<div class="footer">Your progress is saved on this device. Change your habits whenever your goals change.</div></main>
+<div class="modal" id="modal"><div class="sheet"><h3>Edit habit</h3><input class="edit" id="edit"><div class="sheetBtns"><button class="secondary" onclick="closeModal()">Cancel</button><button class="primary" onclick="saveEdit()">Save</button><button class="secondary" onclick="del()">Delete</button></div></div></div>
+<script>
+const defaults=['Brush my teeth','Spiritual reading','Duolingo class','LinkedIn scouting','Read growth book','Learn a skill','Check and respond to freelance messages','Apply / pitch for freelance work','Work on a client project','Improve my freelance portfolio','Learn something for my freelance career','Create or improve a piece of work','Network with one person','Plan my top 3 priorities','Review finances / freelance income','Organize my workspace','Reflect and plan tomorrow'];
+let habits=JSON.parse(localStorage.egHabits||"null")||defaults.map((name,i)=>({id:i+1,name}));
+let days=JSON.parse(localStorage.egDays||"{}"), refs=JSON.parse(localStorage.egRefs||"{}");
+let cur=new Date();cur.setHours(0,0,0,0);let editId=null;
+const key=d=>d.toISOString().slice(0,10),todayKey=key(new Date());
+function save(){localStorage.egHabits=JSON.stringify(habits);localStorage.egDays=JSON.stringify(days);localStorage.egRefs=JSON.stringify(refs)}
+function data(){return days[key(cur)]||(days[key(cur)]={})}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
+function render(){
+let d=data(),done=habits.filter(h=>d[h.id]).length,total=habits.length,p=total?Math.round(done/total*100):0;
+document.getElementById('date').innerHTML=cur.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})+'<small>'+ (key(cur)==todayKey?'Today':key(cur)<todayKey?'Past day':'Future day')+'</small>';
+document.getElementById('pct').textContent=p+'%';document.getElementById('done').textContent=done+'/'+total+' done';document.getElementById('ring').style.setProperty('--p',p+'%');
+document.getElementById('count').textContent=total+' habit'+(total==1?'':'s');
+document.getElementById('msg').textContent=p==100&&total?'Perfect day! You completed everything. 🏆':p>=75?"You're doing great — finish strong!":p>=40?'Nice progress. Keep the momentum going.':'Start your day with one small win.';
+document.getElementById('enc').textContent=p==100?'Come back tomorrow and keep the streak alive. 🔥':p==0?"You've got this.":(total-done)+' more to go.';
+document.getElementById('list').innerHTML=habits.map(h=>'<div class="habit '+(d[h.id]?'done':'')+'"><button class="check" onclick="toggle('+h.id+')">'+(d[h.id]?'✓':'')+'</button><div class="name">'+esc(h.name)+'<small>Daily growth habit</small></div><button class="more" onclick="editHabit('+h.id+')">⋯</button></div>').join('');
+document.getElementById('reflection').value=refs[key(cur)]||'';stats();
+}
+function toggle(id){let d=data();d[id]?delete d[id]:d[id]=1;save();render()}function allDone(){let d=data();habits.forEach(h=>d[h.id]=1);save();render()}function resetDay(){delete days[key(cur)];save();render()}
+function add(){let x=document.getElementById('new'),n=x.value.trim();if(n){habits.push({id:Date.now(),name:n});x.value='';save();render()}}
+function move(n){cur.setDate(cur.getDate()+n);render()}function today(){cur=new Date();cur.setHours(0,0,0,0);render()}
+function editHabit(id){editId=id;document.getElementById('edit').value=habits.find(h=>h.id==id).name;document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open');editId=null}
+function saveEdit(){let h=habits.find(h=>h.id==editId),v=document.getElementById('edit').value.trim();if(h&&v)h.name=v;save();closeModal();render()}
+function del(){if(confirm('Delete this habit?')){habits=habits.filter(h=>h.id!=editId);Object.values(days).forEach(d=>delete d[editId]);save();closeModal();render()}}
+function saveReflection(){refs[key(cur)]=document.getElementById('reflection').value;save()}
+function perfectDay(k){let d=days[k]||{};return habits.length>0&&habits.every(h=>d[h.id])}
+function stats(){
+let perfect=0,total=0;Object.keys(days).forEach(k=>{let d=days[k];total+=habits.filter(h=>d[h.id]).length;if(perfectDay(k))perfect++});
+let run=0,x=new Date();x.setHours(0,0,0,0);while(perfectDay(key(x))){run++;x.setDate(x.getDate()-1)}
+let best=0,r=0,start=new Date();start.setDate(start.getDate()-730);for(let d=new Date(start);d<=new Date();d.setDate(d.getDate()+1)){r=perfectDay(key(d))?r+1:0;best=Math.max(best,r)}
+document.getElementById('perfect').textContent=perfect;document.getElementById('total').textContent=total;document.getElementById('best').textContent=best;document.getElementById('streak').textContent=run;document.getElementById('plural').textContent=run==1?'':'s';
+} render();
+</script><script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script></body></html>

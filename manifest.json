@@ -1,0 +1,19 @@
+{
+  "name": "Emrik Growth",
+  "short_name": "Emrik Growth",
+  "description": "A personal daily habit and growth tracker.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#061225",
+  "theme_color": "#07152b",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
